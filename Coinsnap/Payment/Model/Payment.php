@@ -12,6 +12,7 @@ use Magento\Framework\App\CacheInterface;
 use Magento\Framework\Lock\LockManagerInterface;
 use Coinsnap\Payment\Model\Webhook\InvoiceDecision;
 use Coinsnap\Payment\Model\Webhook\Signature;
+use Coinsnap\Payment\Model\Webhook\Connection;
 include_once(__DIR__ . DIRECTORY_SEPARATOR .'/library/loader.php');
 
 if (!defined('COINSNAP_SERVER_PATH')){ define( 'COINSNAP_SERVER_PATH', 'stores' ); }
@@ -296,6 +297,12 @@ class Payment extends \Magento\Payment\Model\Method\AbstractMethod {
         $amount = number_format(($order->getGrandTotal()), 2,'.', '');
         $currency = $order->getOrderCurrencyCode();
         $this->updateWebhookUrl();
+        // Without the webhook the shop is never told about the payment: no invoice is created.
+        if (!Connection::isConnected($this->storedWebhook())) {
+            $this->_logger->error('Coinsnap: payment not started for order '.(int) $order_id.': the webhook is not connected');
+            $this->failCheckout($order, 'The payment provider cannot be reached. Please try again later.');
+            return;
+        }
 
         $checkInvoice = $this->checkAmount($amount,strtoupper( $currency ));
         if (($checkInvoice['result'] ?? false) !== true) {
