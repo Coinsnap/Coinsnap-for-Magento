@@ -60,6 +60,10 @@ class Invoice extends AbstractClient
 
     public function checkPaymentData($amount,$currency,$provider = 'coinsnap',$mode = 'invoice'): array {
         
+        // Coinsnap converts the amount itself, so its check needs no exchange rates:
+        // a rates service that is down or rate-limited must not block Coinsnap payments.
+        $rate = null;
+        if($provider !== 'coinsnap'){
         $btcPayCurrencies = $this->loadExchangeRates();
             
         if(!$btcPayCurrencies['result']){
@@ -71,6 +75,7 @@ class Invoice extends AbstractClient
             }
             
             $rate = 1/$btcPayCurrencies['data'][strtolower($currency)]['value'];
+        }
                 
         
         if($provider === 'bitcoin' || $provider === 'lightning'){
