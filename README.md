@@ -128,6 +128,13 @@ Use the support area in your Coinsnap merchant account or join the official [Coi
 
 ## Changelog
 
+### 1.2.1 — 2026-12-01
+
+- Fix: Without a connected webhook no payment is started. Before, the buyer could pay although the webhook could not be registered, and the order was never marked paid. The buyer now sees "The payment provider cannot be reached. Please try again later." and the log says that the webhook is not connected. Shops whose webhook is connected are not affected.
+- Fix: Coinsnap payments no longer need the CoinGecko exchange rate service. Before, the buyer got "The payment provider cannot be reached" and the order was cancelled while that service was down or rate-limited. The rates are now loaded for BTCPay Server only.
+- Fix: The module can be installed with Composer on PHP 8.1 and newer. Before, its Composer file still asked for PHP 5.
+- Update: Invoices now show the order number the merchant sees in the Magento admin, and carry the order details (buyer, billing address, line items, totals, customer note, link to the order in the admin), so the merchant sees in Coinsnap or BTCPay Server what was bought and by whom.
+
 ### 1.2.0
 
 - Security: API keys are stored encrypted and shown as "******" in the admin; leave the stars to keep the stored key. A BTCPay key is cleared when the BTCPay Server URL changes. Keys saved by earlier versions are encrypted on upgrade (`bin/magento setup:upgrade`).
