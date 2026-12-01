@@ -90,7 +90,7 @@ class InvoiceDataTest extends TestCase
     /** @dataProvider providers */
     public function testRequestCarriesOrderNumberAndOrderData(string $apiUrl): void
     {
-        $request = InvoiceData::fromOrder($this->order(), 'https://shop.example/admin/sales/order/view/order_id/42/', '1.2.0', 'en_GB');
+        $request = InvoiceData::fromOrder($this->order(), 'https://shop.example/admin/sales/order/view/order_id/42/', '1.2.1', 'en_GB');
         $body = $this->send($request, $apiUrl);
         $meta = $body['metadata'];
 
@@ -102,7 +102,7 @@ class InvoiceDataTest extends TestCase
             'magentoOrderId' => '42',
             'orderUrl' => 'https://shop.example/admin/sales/order/view/order_id/42/',
             'platform' => 'magento',
-            'pluginVersion' => '1.2.0',
+            'pluginVersion' => '1.2.1',
             'customerName' => 'Ada Lovelace',
             'buyerName' => 'Ada Lovelace',
             'buyerEmail' => 'ada@example.com',
